@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fisher Price 2203 – plaatmaker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Fisher Price muziekdoos-plaatmaker <small>platenspeler 2203</small></h1>
+  <label class="toggle"><input type="checkbox" id="doubleSided"> Tweezijdige plaat</label>
+</header>
+
+<main>
+  <nav id="sideTabs" class="tabs" hidden>
+    <button data-side="0" class="active">Kant A</button>
+    <button data-side="1">Kant B</button>
+  </nav>
+
+  <section class="card" id="uploadCard">
+    <h2>1. Muziek kiezen</h2>
+    <label id="dropzone" class="dropzone">
+      <input type="file" id="fileInput" accept=".mid,.midi,.mp3,audio/midi,audio/mpeg" hidden>
+      <span id="dropText">Sleep een MIDI- of MP3-bestand hierheen, of klik om te kiezen</span>
+    </label>
+    <p id="status" class="status" role="status"></p>
+    <div id="tracks" class="tracks" hidden></div>
+    <p class="hint" id="mp3Hint" hidden>MP3-herkenning volgt de dominante toon en werkt het best met een enkele melodie. MIDI geeft het beste resultaat.</p>
+  </section>
+
+  <section class="card" id="editorCard" hidden>
+    <h2>2. Sectie kiezen</h2>
+    <p class="hint">Sleep over de notenbalk om een sectie te selecteren. Alles rechts van de rode lijn past niet meer op de plaat.</p>
+    <div class="rollwrap"><canvas id="roll"></canvas></div>
+    <div class="zoom"><label>Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
+      <label id="posLabel" hidden>Positie <input type="range" id="pos" min="0" max="1000" value="0"></label></div>
+
+    <div class="capacity">
+      <div class="bar"><div id="capacityFill"></div></div>
+      <div id="capacityText"></div>
+    </div>
+    <p id="warnings" class="warn"></p>
+
+    <div class="grid">
+      <label>Start (s) <input type="number" id="start" min="0" step="0.1"></label>
+      <label>Einde (s) <input type="number" id="end" min="0" step="0.1"></label>
+      <label>Tempo <output id="tempoOut">100%</output>
+        <input type="range" id="tempo" min="25" max="300" step="5" value="100">
+      </label>
+      <label>Transpositie
+        <span class="inline"><input type="checkbox" id="autoShift" checked> automatisch</span>
+        <span class="inline"><input type="number" id="shift" min="-36" max="36" step="1" value="0"> halve tonen <output id="shiftInfo"></output></span>
+      </label>
+      <label class="wide">Titel op de plaat
+        <input type="text" id="title" maxlength="40" placeholder="Titel (komt verhoogd in het midden)">
+      </label>
+    </div>
+
+    <details>
+      <summary>Instellingen van de speler</summary>
+      <div class="grid">
+        <label>Seconden per omwenteling <input type="number" id="rotation" min="5" max="300" step="1"></label>
+        <label>Minimale ruimte tussen pinnen (mm) <input type="number" id="gap" min="0.5" max="5" step="0.1"></label>
+        <label class="inline"><input type="checkbox" id="reverse"> Draairichting omkeren</label>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="playCard" hidden>
+    <h2>3. Beluisteren en maken</h2>
+    <div class="playrow">
+      <canvas id="disc" width="360" height="360"></canvas>
+      <div class="playcontrols">
+        <button id="play" class="primary">▶ Afspelen</button>
+        <button id="download" class="primary">⬇ STL downloaden</button>
+        <button id="testDisc" class="secondary">Testplaat (toonladder) downloaden</button>
+        <p id="summary" class="hint"></p>
+        <p id="downloadStatus" class="status" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

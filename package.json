@@ -1,0 +1,29 @@
+{
+  "name": "fisherprice-record-maker",
+  "version": "1.0.0",
+  "description": "Fisher Price 2203 record generator",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@fontsource/roboto": "^5.3.1",
+    "@tonejs/midi": "^2.0.28",
+    "manifold-3d": "^3.5.5",
+    "mpg123-decoder": "^1.0.3",
+    "opentype.js": "^2.0.0",
+    "pitchy": "^4.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "vite": "^8.4.2"
+  }
+}
