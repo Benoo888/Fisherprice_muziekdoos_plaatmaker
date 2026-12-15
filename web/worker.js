@@ -4,6 +4,7 @@ import fontUrl from '@fontsource/roboto/files/roboto-latin-700-normal.woff?url';
 import { analyzeFile } from '../src/lib/analyze.js';
 import { cleanSides } from '../src/lib/sides.js';
 import { createStlGenerator } from '../src/lib/stl.js';
+import { AppError, serializeError } from '../src/core/errors.js';
 
 const generateStl = createStlGenerator({
   async loadWasm() {
@@ -13,7 +14,7 @@ const generateStl = createStlGenerator({
   },
   async loadFont() {
     const res = await fetch(fontUrl);
-    if (!res.ok) throw new Error('Het lettertype kon niet worden geladen.');
+    if (!res.ok) throw new AppError('err.font', {}, 'Het lettertype kon niet worden geladen.');
     return res.arrayBuffer();
   },
 });
@@ -31,6 +32,6 @@ self.onmessage = async ({ data: { id, task, payload } }) => {
   try {
     self.postMessage({ id, result: await tasks[task](payload) });
   } catch (err) {
-    self.postMessage({ id, error: err?.message ?? String(err) });
+    self.postMessage({ id, error: serializeError(err) });
   }
 };

@@ -1,5 +1,6 @@
 import { MPEGDecoder } from 'mpg123-decoder';
 import { PitchDetector } from 'pitchy';
+import { AppError } from '../core/errors.js';
 
 const MAX_SECONDS = 360;
 const FRAME = 1024;
@@ -103,15 +104,15 @@ export async function analyzeMp3(buffer) {
   await decoder.ready;
   try {
     const { channelData, samplesDecoded, sampleRate } = decoder.decode(new Uint8Array(buffer));
-    if (!samplesDecoded) throw new Error('Het MP3-bestand kon niet worden gelezen.');
+    if (!samplesDecoded) throw new AppError('err.mp3Read', {}, 'Het MP3-bestand kon niet worden gelezen.');
     const limit = Math.min(samplesDecoded, MAX_SECONDS * sampleRate);
     const mono = toMono(channelData, limit);
     const notes = detectNotes(decimate(mono), sampleRate / 2);
-    if (!notes.length) throw new Error('Er zijn geen herkenbare noten gevonden in dit MP3-bestand.');
+    if (!notes.length) throw new AppError('err.mp3NoNotes', {}, 'Er zijn geen herkenbare noten gevonden in dit MP3-bestand.');
     return {
       kind: 'mp3',
       duration: Math.round((limit / sampleRate) * 1000) / 1000,
-      tracks: [{ id: 0, name: 'Gedetecteerde melodie', noteCount: notes.length, percussion: false }],
+      tracks: [{ id: 0, name: 'Gedetecteerde melodie', nameKey: 'track.melody', noteCount: notes.length, percussion: false }],
       notes,
     };
   } finally {

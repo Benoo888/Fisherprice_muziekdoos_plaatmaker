@@ -1,0 +1,25 @@
+name: Plaat delen / Share a record
+description: Wordt normaal gesproken vooraf ingevuld door de knop "Deel in de galerij" op de site. / Normally prefilled by the "Share in the gallery" button on the site.
+title: "Plaat: "
+labels: ["plaat-inzending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dit issue voegt je plaat toe aan de openbare galerij. Alleen titel, artiest, opmerking, tempo, instellingen en het pinpatroon worden gedeeld, **geen** audio of MIDI. Pas het recept hieronder niet aan.
+
+        This issue adds your record to the public gallery. Only title, artist, note, tempo, settings and the pin pattern are shared, **no** audio or MIDI. Do not edit the recipe below.
+  - type: textarea
+    id: recipe
+    attributes:
+      label: Recept / Recipe
+      description: Door de site ingevuld. / Filled in by the site.
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Toestemming / Consent
+      options:
+        - label: Ik mag dit delen en begrijp dat het openbaar is. / I am allowed to share this and understand it is public.
+          required: true

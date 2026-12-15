@@ -32,6 +32,22 @@ De hele app draait in de browser van de bezoeker: er is geen server nodig en bes
 
 MP3 → noten is een best-effort melodieherkenning (dominante toon). MIDI geeft het beste resultaat.
 
+## Taal en handleiding
+
+De hele interface is tweetalig (Nederlands/Engels). De taal volgt de browser en kan met de knop rechtsboven worden gewisseld; de keuze wordt onthouden. Alle teksten staan in [web/i18n.js](web/i18n.js) (woordenlijsten `nl` en `en`); statische teksten in [web/index.html](web/index.html) gebruiken `data-i18n`, dynamische teksten `t('sleutel', { params })`. Fouten uit `src/` zijn een `AppError` met een vertaalsleutel (de Nederlandse `message` blijft beschikbaar voor tests). Een test controleert dat beide talen dezelfde sleutels hebben en dat elke gebruikte sleutel bestaat. De uitklapbare handleiding ("Hoe werkt het?") staat bovenaan de pagina en opent bij het eerste bezoek.
+
+## Platen delen en galerij
+
+Een statische site kan zelf niets opslaan, daarom loopt delen via GitHub (opt-in, een GitHub-account is nodig):
+
+1. Na het downloaden verschijnt **Deel in de galerij**. De site toont wat gedeeld wordt en opent een vooraf ingevuld issue (formulier [.github/ISSUE_TEMPLATE/plaat.yml](.github/ISSUE_TEMPLATE/plaat.yml)). Gedeeld wordt alleen een *recept*: titel, artiest, opmerking, tempo, sectie, instellingen en het pinpatroon ([src/core/recipe.js](src/core/recipe.js)). Het MIDI/MP3-bestand wordt niet gedeeld; uit het pinpatroon kan de STL wel opnieuw gegenereerd worden.
+2. De workflow [.github/workflows/catalog.yml](.github/workflows/catalog.yml) valideert het recept met [scripts/catalog-add.js](scripts/catalog-add.js), voegt het toe aan [catalog/records.json](catalog/records.json), commit dat naar `main` en sluit het issue met een reactie. De issue-tekst is onbetrouwbare invoer en wordt alleen geparsed en gevalideerd.
+3. De galerij onderaan de site leest `catalog/records.json` bij het openen via raw.githubusercontent.com en laat de STL opnieuw genereren. (Een push met `GITHUB_TOKEN` start de Pages-workflow niet, daarom wordt de catalogus tijdens het gebruik opgehaald in plaats van mee te worden gebouwd.)
+
+**Eenmalig instellen** door de eigenaar: onder *Settings → Actions → General → Workflow permissions* **Read and write permissions** kiezen, en zorgen dat branch protection op `main` de commit van `github-actions[bot]` toestaat. Het label `plaat-inzending` (vanuit het formulier) mag je zelf aanmaken. De repository staat in [web/config.js](web/config.js).
+
+**Beheer:** een plaat verwijderen = het record uit `catalog/records.json` halen. Alleen nieuw geopende issues worden verwerkt (bewerken of heropenen heeft geen effect), zodat een verwijderd record niet via een bewerking terugkomt.
+
 ## Afmetingen en aannames
 
 De geometrie komt uit het referentiemodel `One_Call_Away.scad` (Fred's Fisher Price record creator): schijf R 60,58 mm × 5 mm, 11 groeven (2 mm breed, 1,2 mm diep), pinnen 1,2 × 1 mm, 4 aandrijfgaten, middenholte R 25,6 mm. Een kant is één omwenteling (360°). De gegenereerde STL is vergeleken met het referentie-STL (zelfde afmetingen, vergelijkbaar volume, watertight).
@@ -49,8 +65,9 @@ Tweede kant: de plaat wordt omgedraaid om de x-as; de hoeken van kant B worden d
 
 ## Structuur
 
-- `src/core/` – logica voor spelerconfiguratie, transpositie/mapping, tempo → hoek, limietberekening.
+- `src/core/` – logica voor spelerconfiguratie, transpositie/mapping, tempo → hoek, limietberekening, `recipe.js`/`catalog.js` voor delen en `errors.js` (vertaalbare fouten).
 - `src/lib/` – MIDI- en MP3-analyse, validatie en STL-generatie met [manifold-3d](https://github.com/elalish/manifold) (CSG) en Roboto Bold voor de titel. Draait in de browser en in Node (tests).
-- `web/` – webinterface (vanilla JS/Canvas, WebAudio voor de preview). `worker.js` voert analyse en STL-generatie uit in een Web Worker; `engine.js` is de koppeling daarmee. Gebouwd met [Vite](https://vite.dev) (`vite.config.js`).
+- `web/` – webinterface (vanilla JS/Canvas, WebAudio voor de preview), `i18n.js` (talen), `share.js` en `gallery.js` (delen en galerij). `worker.js` voert analyse en STL-generatie uit in een Web Worker; `engine.js` is de koppeling daarmee. Gebouwd met [Vite](https://vite.dev) (`vite.config.js`).
+- `catalog/` – `records.json` met de gedeelde platen (beheerd door de workflow).
 - `test/` – tests (`npm test`) inclusief controle tegen het referentiemodel.
 - `scripts/` – hulpmiddelen voor tests: Node-variant van de STL-generator, STL-lezer, SCAD-parser en `compare-reference.js` om een gegenereerde plaat met een referentie-STL te vergelijken.

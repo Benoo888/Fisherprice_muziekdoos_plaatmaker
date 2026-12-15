@@ -2,7 +2,11 @@ import { bestTranspose, mapNotes } from '../src/core/mapping.js';
 import { layoutSection, maxSectionSeconds } from '../src/core/layout.js';
 import { describePlayer } from '../src/core/player.js';
 import { analyzeFile, buildStl } from './engine.js';
+import { AppError } from '../src/core/errors.js';
+import { applyStatic, formatNumber, getLang, onLangChange, setErrorMessage, setLang, setMessage, t } from './i18n.js';
 import { Roll } from './roll.js';
+import { initGallery } from './gallery.js';
+import { initShare } from './share.js';
 import { Player } from './synth.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,7 +91,7 @@ function refresh({ syncInputs = true } = {}) {
   }
   $('shift').value = shift;
   $('tempoOut').textContent = `${s.tempo}%`;
-  $('shiftInfo').textContent = s.autoShift ? `(automatisch ${shift > 0 ? '+' : ''}${shift})` : '';
+  $('shiftInfo').textContent = s.autoShift ? t('editor.shiftAuto', { shift: `${shift > 0 ? '+' : ''}${shift}` }) : '';
 
   roll.set({
     duration: s.analysis.duration,
@@ -100,7 +104,7 @@ function refresh({ syncInputs = true } = {}) {
   renderCapacity(layout);
   drawDisc(null);
   const adjusted = mapped.filter((n) => n.t >= s.start && n.t < layout.effectiveEnd && !n.exact).length;
-  $('summary').textContent = `${layout.pins.length} pinnen op kant ${SIDE_NAMES[state.active]}. ${adjusted} noten zijn aangepast aan de beschikbare tonen.`;
+  setMessage($('summary'), 'play.summary', { pins: layout.pins.length, side: SIDE_NAMES[state.active], adjusted });
 }
 
 function renderCapacity(layout) {
@@ -109,15 +113,15 @@ function renderCapacity(layout) {
   const fill = $('capacityFill');
   fill.style.width = `${Math.min(100, pct)}%`;
   fill.className = layout.overLimit ? 'full' : pct >= 90 ? 'near' : '';
-  const fmt = (v) => v.toFixed(1).replace('.', ',');
-  $('capacityText').textContent = `Geselecteerd: ${fmt(Math.min(s.end - s.start, layout.maxSeconds))} s van maximaal ${fmt(layout.maxSeconds)} s bij tempo ${s.tempo}% (${pct}% van de plaat gebruikt)`;
+  $('capacityText').textContent = t('capacity.text', {
+    used: formatNumber(Math.min(s.end - s.start, layout.maxSeconds)),
+    max: formatNumber(layout.maxSeconds),
+    tempo: s.tempo,
+    pct,
+  });
   const warnings = [];
-  if (layout.overLimit) {
-    warnings.push(`Limiet bereikt: de selectie is langer dan de plaat. ${layout.cut} noten na de rode lijn komen niet op de plaat. Verhoog het tempo of kort de sectie in.`);
-  }
-  if (layout.dropped.length) {
-    warnings.push(`${layout.dropped.length} noten zijn weggelaten omdat de pinnen te dicht op elkaar zouden komen (grijs met rode rand). Verlaag het tempo om ze te behouden.`);
-  }
+  if (layout.overLimit) warnings.push(t('warn.limit', { cut: layout.cut }));
+  if (layout.dropped.length) warnings.push(t('warn.dropped', { count: layout.dropped.length }));
   $('warnings').textContent = warnings.join(' ');
 }
 
@@ -188,11 +192,11 @@ function startPlayback() {
   const events = layout.pins.map((p) => ({ time: (p.t - s.start) * perSecond, midi: state.player.tones[p.slot] }));
   const duration = layout.sectionSeconds * perSecond;
   audio.play(events, duration);
-  $('play').textContent = '■ Stoppen';
+  updatePlayLabel();
   const tick = () => {
     const pos = audio.position();
     if (pos === null) {
-      $('play').textContent = '▶ Afspelen';
+      updatePlayLabel();
       roll.playhead = null;
       roll.draw();
       drawDisc(null);
@@ -211,14 +215,25 @@ function stopPlayback() {
   audio.stop();
 }
 
+function updatePlayLabel() {
+  $('play').textContent = t(audio.playing ? 'play.stop' : 'play.play');
+}
+
 // ---------- upload ----------
+
+function renderDropText() {
+  const s = side();
+  if (s.analysis) setMessage($('dropText'), 'upload.dropSide', { side: SIDE_NAMES[state.active], name: s.analysis.name });
+  else if (state.doubleSided) setMessage($('dropText'), 'upload.dropSideEmpty', { side: SIDE_NAMES[state.active] });
+  else setMessage($('dropText'), 'upload.drop');
+}
 
 async function upload(file) {
   const status = $('status');
   status.className = 'status';
-  status.textContent = `"${file.name}" wordt geanalyseerd…`;
+  setMessage(status, 'upload.analyzing', { name: file.name });
   try {
-    if (file.size > MAX_FILE_BYTES) throw new Error('Dit bestand is te groot (maximaal 40 MB).');
+    if (file.size > MAX_FILE_BYTES) throw new AppError('err.tooBig', {}, 'Dit bestand is te groot (maximaal 40 MB).');
     const data = await analyzeFile(file);
     stopPlayback();
     const s = side();
@@ -227,13 +242,13 @@ async function upload(file) {
     s.start = Math.min(...data.notes.map((n) => n.t));
     s.autoEnd = true;
     s.title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40);
-    status.textContent = `${data.notes.length} noten gevonden in "${file.name}" (${data.duration.toFixed(1)} s).`;
-    $('dropText').textContent = `Kant ${SIDE_NAMES[state.active]}: ${file.name} — klik of sleep om een ander bestand te kiezen`;
+    setMessage(status, 'upload.found', { count: data.notes.length, name: file.name, seconds: formatNumber(data.duration) });
+    renderDropText();
     renderTracks();
     refresh();
   } catch (err) {
     status.className = 'status error';
-    status.textContent = err.message;
+    setErrorMessage(status, err);
   }
 }
 
@@ -254,44 +269,68 @@ function renderTracks() {
       else s.trackIds.delete(track.id);
       refresh();
     });
-    label.append(input, ` ${track.name} (${track.noteCount})${track.percussion ? ' – slagwerk' : ''}`);
+    const name = track.nameKey ? t(track.nameKey, track.nameParams) : track.name;
+    label.append(input, ` ${name} (${track.noteCount})${track.percussion ? ` – ${t('track.percussion')}` : ''}`);
     box.append(label);
   }
 }
 
 // ---------- download ----------
 
-async function download(sides, name) {
-  const status = $('downloadStatus');
+async function download(sides, name, { status = $('downloadStatus'), gap = settings.minPinGapMm } = {}) {
   status.className = 'status';
-  status.textContent = 'STL wordt gegenereerd…';
+  setMessage(status, 'download.generating');
   try {
-    const blob = await buildStl(sides, settings.minPinGapMm);
+    const blob = await buildStl(sides, gap);
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = `${name || 'plaat'}.stl`;
     link.click();
     URL.revokeObjectURL(link.href);
-    status.textContent = 'STL is gedownload.';
+    setMessage(status, 'download.done');
+    return true;
   } catch (err) {
     status.className = 'status error';
-    status.textContent = err.message;
+    setErrorMessage(status, err);
+    return false;
   }
 }
 
-function downloadRecord() {
-  const used = state.doubleSided ? state.sides : [state.sides[0]];
+function usedSides() {
+  return state.doubleSided ? state.sides : [state.sides[0]];
+}
+
+function currentRecord() {
+  const used = usedSides();
+  return {
+    title: used[0].title,
+    minPinGapMm: settings.minPinGapMm,
+    rotationSeconds: settings.rotationSeconds,
+    reverse: settings.reverse,
+    sides: used.map((s) => ({
+      title: s.title,
+      tempo: s.tempo,
+      start: s.start,
+      end: s.end,
+      shift: s.result?.shift ?? 0,
+      pins: (s.result?.layout.pins ?? []).map((p) => ({ slot: p.slot, angle: p.angle })),
+    })),
+  };
+}
+
+async function downloadRecord() {
+  const used = usedSides();
   const missing = used.findIndex((s) => !s.result);
   if (missing >= 0) {
     $('downloadStatus').className = 'status error';
-    $('downloadStatus').textContent = `Kant ${SIDE_NAMES[missing]} heeft nog geen muziek.`;
+    setMessage($('downloadStatus'), 'download.missing', { side: SIDE_NAMES[missing] });
     return;
   }
   const sides = used.map((s) => ({
     pins: s.result.layout.pins.map((p) => ({ slot: p.slot, angle: p.angle })),
     title: s.title,
   }));
-  download(sides, used[0].title.trim().replace(/\s+/g, '_'));
+  if (await download(sides, used[0].title.trim().replace(/\s+/g, '_'))) $('share').hidden = false;
 }
 
 function downloadTestDisc() {
@@ -315,16 +354,39 @@ function setActive(index) {
   stopPlayback();
   state.active = index;
   document.querySelectorAll('#sideTabs button').forEach((b) => b.classList.toggle('active', Number(b.dataset.side) === index));
-  const s = side();
-  $('dropText').textContent = s.analysis
-    ? `Kant ${SIDE_NAMES[index]}: ${s.analysis.name} — klik of sleep om een ander bestand te kiezen`
-    : `Kant ${SIDE_NAMES[index]}: sleep een MIDI- of MP3-bestand hierheen, of klik om te kiezen`;
-  $('status').textContent = '';
+  renderDropText();
+  setMessage($('status'), null);
   renderTracks();
   refresh();
 }
 
+function toggleLang() {
+  setLang(getLang() === 'nl' ? 'en' : 'nl');
+}
+
 async function init() {
+  applyStatic();
+  const help = $('help');
+  try {
+    if (!localStorage.getItem('fp-help-seen')) {
+      help.open = true;
+      localStorage.setItem('fp-help-seen', '1');
+    }
+  } catch {
+    help.open = true;
+  }
+  $('langToggle').addEventListener('click', toggleLang);
+  onLangChange(() => {
+    roll.limitLabel = t('roll.limit');
+    roll.draw();
+    updatePlayLabel();
+    renderTracks();
+    if (state.player) refresh({ syncInputs: false });
+  });
+  roll.limitLabel = t('roll.limit');
+  updatePlayLabel();
+  renderDropText();
+
   state.player = describePlayer();
   settings.rotationSeconds = settings.rotationSeconds || state.player.rotationSeconds;
   settings.minPinGapMm = settings.minPinGapMm || state.player.minPinGapMm;
@@ -352,6 +414,7 @@ async function init() {
   $('doubleSided').addEventListener('change', (e) => {
     state.doubleSided = e.target.checked;
     $('sideTabs').hidden = !state.doubleSided;
+    renderDropText();
     if (!state.doubleSided && state.active !== 0) setActive(0);
   });
   document.querySelectorAll('#sideTabs button').forEach((b) => b.addEventListener('click', () => setActive(Number(b.dataset.side))));
@@ -389,6 +452,8 @@ async function init() {
   $('download').addEventListener('click', downloadRecord);
   $('testDisc').addEventListener('click', downloadTestDisc);
   drawDisc(null);
+  initShare({ getRecord: currentRecord });
+  initGallery({ download });
 }
 
 init();

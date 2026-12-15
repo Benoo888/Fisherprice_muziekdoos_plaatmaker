@@ -1,0 +1,43 @@
+name: Add shared record to catalog
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+# One catalog update at a time so commits never conflict.
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  add:
+    # Issue forms add this heading; other issues are ignored by the script anyway.
+    if: contains(github.event.issue.body, 'Recept / Recipe')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate the issue and update the catalog
+        run: node scripts/catalog-add.js add
+      - name: Commit the catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog/records.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add shared record from issue #${{ github.event.issue.number }}"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Reply on the issue
+        run: node scripts/catalog-add.js notify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

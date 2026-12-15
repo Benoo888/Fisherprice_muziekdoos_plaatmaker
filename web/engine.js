@@ -1,4 +1,6 @@
 // Runs the heavy work (file analysis, STL generation) in a background worker so the page stays responsive.
+import { AppError, deserializeError } from '../src/core/errors.js';
+
 let worker;
 let nextId = 0;
 const pending = new Map();
@@ -9,11 +11,13 @@ function getWorker() {
     worker.onmessage = ({ data: { id, result, error } }) => {
       const { resolve, reject } = pending.get(id);
       pending.delete(id);
-      if (error) reject(new Error(error));
+      if (error) reject(deserializeError(error));
       else resolve(result);
     };
     worker.onerror = (event) => {
-      for (const { reject } of pending.values()) reject(new Error(event.message || 'Er ging iets mis in de achtergrondtaak.'));
+      for (const { reject } of pending.values()) {
+        reject(new AppError('err.worker', {}, event.message || 'Er ging iets mis in de achtergrondtaak.'));
+      }
       pending.clear();
       worker.terminate();
       worker = null;

@@ -1,4 +1,5 @@
 import { DISC, SLOT_COUNT, slotRadius } from './player.js';
+import { AppError } from './errors.js';
 
 const TAU_DEG = 360;
 
@@ -76,10 +77,10 @@ export function validatePins(pins, minPinGapMm) {
   const bySlot = new Map();
   for (const p of pins) {
     if (!Number.isInteger(p.slot) || p.slot < 0 || p.slot >= SLOT_COUNT || !Number.isFinite(p.angle)) {
-      problems.push(`Ongeldige pin: slot ${p.slot}, hoek ${p.angle}`);
+      problems.push(new AppError('err.pinInvalid', { slot: p.slot, angle: p.angle }, `Ongeldige pin: slot ${p.slot}, hoek ${p.angle}`));
       continue;
     }
-    if (p.angle < 0 || p.angle >= TAU_DEG) problems.push(`Hoek buiten 0-360: ${p.angle}`);
+    if (p.angle < 0 || p.angle >= TAU_DEG) problems.push(new AppError('err.pinAngle', { angle: p.angle }, `Hoek buiten 0-360: ${p.angle}`));
     if (!bySlot.has(p.slot)) bySlot.set(p.slot, []);
     bySlot.get(p.slot).push(p.angle);
   }
@@ -88,7 +89,7 @@ export function validatePins(pins, minPinGapMm) {
     for (let i = 0; i < angles.length; i++) {
       for (let j = i + 1; j < angles.length; j++) {
         if (circularDistance(angles[i], angles[j]) < min) {
-          problems.push(`Pinnen te dicht op elkaar op slot ${slot}`);
+          problems.push(new AppError('err.pinGap', { slot }, `Pinnen te dicht op elkaar op slot ${slot}`));
           i = angles.length;
           break;
         }

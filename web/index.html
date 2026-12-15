@@ -8,33 +8,66 @@
 </head>
 <body>
 <header>
-  <h1>Fisher Price muziekdoos-plaatmaker <small>platenspeler 2203</small></h1>
-  <label class="toggle"><input type="checkbox" id="doubleSided"> Tweezijdige plaat</label>
+  <h1><span data-i18n="header.title">Fisher Price muziekdoos-plaatmaker</span> <small data-i18n="header.sub">platenspeler 2203</small></h1>
+  <div class="headtools">
+    <label class="toggle"><input type="checkbox" id="doubleSided"> <span data-i18n="header.double">Tweezijdige plaat</span></label>
+    <button type="button" id="langToggle" class="langtoggle" data-i18n="lang.switch" data-i18n-attr="aria-label:lang.label;title:lang.label">English</button>
+  </div>
 </header>
 
 <main>
+  <details class="card" id="help">
+    <summary data-i18n="help.summary">Hoe werkt het?</summary>
+    <div class="l-nl helpbody">
+      <p>Deze site maakt van een MIDI- of MP3-bestand een afspeelplaat voor de Fisher Price muziekdoos-platenspeler (2203) als printbaar <code>.stl</code>-bestand. Je print de plaat zelf met een 3D-printer.</p>
+      <ol>
+        <li><strong>Muziek kiezen.</strong> Sleep een <code>.mid</code>/<code>.midi</code> of <code>.mp3</code> naar het vak. MIDI geeft het beste resultaat; MP3 volgt alleen de dominante toon en werkt het best met een enkele melodie. MIDI-sporen kun je aan/uit zetten (slagwerk wordt overgeslagen).</li>
+        <li><strong>Sectie kiezen.</strong> Er passen maar 16 tonen op de plaat. De notenbalk toont alleen die tonen: <span class="dot blue"></span> blauw = exact, <span class="dot orange"></span> oranje = aangepast aan de dichtstbijzijnde toon, <span class="dot grey"></span> grijs met rode rand = weggelaten omdat de pinnen te dicht op elkaar zouden komen. Alles rechts van de rode stippellijn past niet meer op één omwenteling van de plaat. Gebruik <em>tempo</em> om meer (sneller) of minder (langzamer) muziek op de plaat te krijgen.</li>
+        <li><strong>Beluisteren en maken.</strong> Met "Afspelen" hoor je de plaat zoals hij gespeeld wordt. Daarna download je de <code>.stl</code> en print je die. Geef de plaat eventueel een titel; die komt verhoogd in het midden.</li>
+      </ol>
+      <p><strong>Twee kanten?</strong> Zet "Tweezijdige plaat" aan voor een song op kant A en een op kant B, elk met eigen sectie, tempo en titel.</p>
+      <p><strong>Klopt de plaat niet met jouw speler?</strong> Download de <em>testplaat</em> en print die: hij speelt alle 16 tonen van laag naar hoog. Klinkt het omgekeerd of verkeerd, pas dan onder "Instellingen van de speler" de draairichting of de seconden per omwenteling aan.</p>
+      <p><strong>Privacy.</strong> Alles gebeurt in je eigen browser; je bestanden worden nergens naartoe gestuurd. Alleen als je zelf op "Deel in de galerij" klikt, wordt een recept (titel, tempo, instellingen en pinpatroon, geen audio) als openbaar GitHub-issue voorgesteld.</p>
+      <p><strong>Delen en galerij.</strong> Na het downloaden kun je je plaat delen. De site opent dan een vooraf ingevuld GitHub-issue (je hebt een GitHub-account nodig); een automatische controle voegt de plaat daarna toe aan de galerij onderaan de pagina, waar iedereen de STL opnieuw kan downloaden.</p>
+      <p><strong>Problemen?</strong> Bestanden mogen maximaal 40 MB zijn. Is de lijst met noten leeg, kies dan een ander spoor of een ander stuk van het nummer. Open de site via <code>http(s)</code> en niet als los bestand.</p>
+    </div>
+    <div class="l-en helpbody">
+      <p>This site turns a MIDI or MP3 file into a record for the Fisher Price music box record player (2203), as a printable <code>.stl</code> file. You print the record yourself on a 3D printer.</p>
+      <ol>
+        <li><strong>Choose music.</strong> Drop a <code>.mid</code>/<code>.midi</code> or <code>.mp3</code> file in the box. MIDI gives the best result; MP3 only follows the dominant pitch and works best with a single melody. You can switch MIDI tracks on or off (percussion is skipped).</li>
+        <li><strong>Choose a section.</strong> Only 16 tones fit on the record. The piano roll only shows those tones: <span class="dot blue"></span> blue = exact, <span class="dot orange"></span> orange = adjusted to the nearest tone, <span class="dot grey"></span> grey with a red outline = left out because the pins would be too close together. Everything to the right of the red dashed line does not fit in one revolution of the record. Use <em>tempo</em> to fit more (faster) or less (slower) music on the record.</li>
+        <li><strong>Listen and make.</strong> "Play" lets you hear the record as it will be played. Then download the <code>.stl</code> and print it. You can give the record a title; it is raised in the centre.</li>
+      </ol>
+      <p><strong>Two sides?</strong> Turn on "Double-sided record" for one song on side A and one on side B, each with its own section, tempo and title.</p>
+      <p><strong>Record does not match your player?</strong> Download the <em>test record</em> and print it: it plays all 16 tones from low to high. If it sounds reversed or wrong, adjust the rotation direction or seconds per revolution under "Player settings".</p>
+      <p><strong>Privacy.</strong> Everything happens in your own browser; your files are not sent anywhere. Only if you click "Share in the gallery" yourself, a recipe (title, tempo, settings and pin pattern, no audio) is proposed as a public GitHub issue.</p>
+      <p><strong>Sharing and gallery.</strong> After downloading you can share your record. The site then opens a prefilled GitHub issue (you need a GitHub account); an automatic check adds the record to the gallery at the bottom of the page, where anyone can download the STL again.</p>
+      <p><strong>Problems?</strong> Files may be at most 40 MB. If the note list is empty, choose another track or another part of the song. Open the site via <code>http(s)</code>, not as a loose file.</p>
+    </div>
+  </details>
+
   <nav id="sideTabs" class="tabs" hidden>
-    <button data-side="0" class="active">Kant A</button>
-    <button data-side="1">Kant B</button>
+    <button data-side="0" class="active" data-i18n="side.a">Kant A</button>
+    <button data-side="1" data-i18n="side.b">Kant B</button>
   </nav>
 
   <section class="card" id="uploadCard">
-    <h2>1. Muziek kiezen</h2>
+    <h2 data-i18n="upload.h">1. Muziek kiezen</h2>
     <label id="dropzone" class="dropzone">
       <input type="file" id="fileInput" accept=".mid,.midi,.mp3,audio/midi,audio/mpeg" hidden>
       <span id="dropText">Sleep een MIDI- of MP3-bestand hierheen, of klik om te kiezen</span>
     </label>
     <p id="status" class="status" role="status"></p>
     <div id="tracks" class="tracks" hidden></div>
-    <p class="hint" id="mp3Hint" hidden>MP3-herkenning volgt de dominante toon en werkt het best met een enkele melodie. MIDI geeft het beste resultaat.</p>
+    <p class="hint" id="mp3Hint" data-i18n="upload.mp3hint" hidden>MP3-herkenning volgt de dominante toon en werkt het best met een enkele melodie. MIDI geeft het beste resultaat.</p>
   </section>
 
   <section class="card" id="editorCard" hidden>
-    <h2>2. Sectie kiezen</h2>
-    <p class="hint">Sleep over de notenbalk om een sectie te selecteren. Alles rechts van de rode lijn past niet meer op de plaat.</p>
+    <h2 data-i18n="editor.h">2. Sectie kiezen</h2>
+    <p class="hint" data-i18n="editor.hint">Sleep over de notenbalk om een sectie te selecteren. Alles rechts van de rode lijn past niet meer op de plaat.</p>
     <div class="rollwrap"><canvas id="roll"></canvas></div>
-    <div class="zoom"><label>Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
-      <label id="posLabel" hidden>Positie <input type="range" id="pos" min="0" max="1000" value="0"></label></div>
+    <div class="zoom"><label><span data-i18n="editor.zoom">Zoom</span> <input type="range" id="zoom" min="0" max="100" value="0"></label>
+      <label id="posLabel" hidden><span data-i18n="editor.position">Positie</span> <input type="range" id="pos" min="0" max="1000" value="0"></label></div>
 
     <div class="capacity">
       <div class="bar"><div id="capacityFill"></div></div>
@@ -43,44 +76,77 @@
     <p id="warnings" class="warn"></p>
 
     <div class="grid">
-      <label>Start (s) <input type="number" id="start" min="0" step="0.1"></label>
-      <label>Einde (s) <input type="number" id="end" min="0" step="0.1"></label>
-      <label>Tempo <output id="tempoOut">100%</output>
+      <label><span data-i18n="editor.start">Start (s)</span> <input type="number" id="start" min="0" step="0.1"></label>
+      <label><span data-i18n="editor.end">Einde (s)</span> <input type="number" id="end" min="0" step="0.1"></label>
+      <label><span><span data-i18n="editor.tempo">Tempo</span> <output id="tempoOut">100%</output></span>
         <input type="range" id="tempo" min="25" max="300" step="5" value="100">
+        <span class="hint fieldhint" data-i18n="hint.tempo">100% = originele snelheid. Hoger = sneller en dus meer muziek op de plaat; lager = langzamer en minder muziek.</span>
       </label>
-      <label>Transpositie
-        <span class="inline"><input type="checkbox" id="autoShift" checked> automatisch</span>
-        <span class="inline"><input type="number" id="shift" min="-36" max="36" step="1" value="0"> halve tonen <output id="shiftInfo"></output></span>
+      <label><span data-i18n="editor.transpose">Transpositie</span>
+        <span class="inline"><input type="checkbox" id="autoShift" checked> <span data-i18n="editor.auto">automatisch</span></span>
+        <span class="inline"><input type="number" id="shift" min="-36" max="36" step="1" value="0"> <span data-i18n="editor.semitones">halve tonen</span> <output id="shiftInfo"></output></span>
+        <span class="hint fieldhint" data-i18n="hint.transpose">Automatisch kiest de beste verschuiving voor de 16 beschikbare tonen; zet uit om zelf te bepalen.</span>
       </label>
-      <label class="wide">Titel op de plaat
-        <input type="text" id="title" maxlength="40" placeholder="Titel (komt verhoogd in het midden)">
+      <label class="wide"><span data-i18n="editor.title">Titel op de plaat</span>
+        <input type="text" id="title" maxlength="40" data-i18n-attr="placeholder:editor.titlePlaceholder" placeholder="Titel (komt verhoogd in het midden)">
       </label>
     </div>
 
     <details>
-      <summary>Instellingen van de speler</summary>
+      <summary data-i18n="editor.settings">Instellingen van de speler</summary>
+      <p class="hint" data-i18n="hint.settings">Alleen aanpassen als de plaat op jouw speler anders klinkt dan verwacht (zie de testplaat).</p>
       <div class="grid">
-        <label>Seconden per omwenteling <input type="number" id="rotation" min="5" max="300" step="1"></label>
-        <label>Minimale ruimte tussen pinnen (mm) <input type="number" id="gap" min="0.5" max="5" step="0.1"></label>
-        <label class="inline"><input type="checkbox" id="reverse"> Draairichting omkeren</label>
+        <label><span data-i18n="editor.rotation">Seconden per omwenteling</span> <input type="number" id="rotation" min="5" max="300" step="1"></label>
+        <label><span data-i18n="editor.gap">Minimale ruimte tussen pinnen (mm)</span> <input type="number" id="gap" min="0.5" max="5" step="0.1"></label>
+        <label class="inline"><input type="checkbox" id="reverse"> <span data-i18n="editor.reverse">Draairichting omkeren</span></label>
       </div>
     </details>
   </section>
 
   <section class="card" id="playCard" hidden>
-    <h2>3. Beluisteren en maken</h2>
+    <h2 data-i18n="play.h">3. Beluisteren en maken</h2>
     <div class="playrow">
       <canvas id="disc" width="360" height="360"></canvas>
       <div class="playcontrols">
         <button id="play" class="primary">▶ Afspelen</button>
-        <button id="download" class="primary">⬇ STL downloaden</button>
-        <button id="testDisc" class="secondary">Testplaat (toonladder) downloaden</button>
+        <button id="download" class="primary" data-i18n="play.download">⬇ STL downloaden</button>
+        <button id="testDisc" class="secondary" data-i18n="play.testDisc">Testplaat (toonladder) downloaden</button>
+        <button id="share" class="secondary" data-i18n="share.button" hidden>Deel in de galerij</button>
+        <p class="hint" data-i18n="hint.testDisc">De testplaat speelt alle 16 tonen één voor één van laag naar hoog. Print hem om je speler te controleren.</p>
         <p id="summary" class="hint"></p>
         <p id="downloadStatus" class="status" role="status"></p>
       </div>
     </div>
   </section>
+
+  <details class="card" id="gallery">
+    <summary data-i18n="gallery.h">Galerij met gedeelde platen</summary>
+    <p class="hint" data-i18n="gallery.intro">Platen die andere gebruikers hebben gedeeld. Je kunt de STL opnieuw laten genereren en downloaden.</p>
+    <p id="galleryStatus" class="status" role="status"></p>
+    <ul id="galleryList" class="gallerylist"></ul>
+    <p id="galleryDownloadStatus" class="status" role="status"></p>
+  </details>
 </main>
+
+<dialog id="shareDialog">
+  <form id="shareForm" method="dialog">
+    <h2 data-i18n="share.h">Deel je plaat in de galerij</h2>
+    <p class="hint" data-i18n="share.intro">Er wordt een openbaar GitHub-issue geopend met je plaat. Je hebt een GitHub-account nodig en moet daar zelf op "Submit new issue" klikken.</p>
+    <p class="hint" data-i18n="share.what">Gedeeld: titel, artiest, opmerking, tempo, sectie, instellingen en het pinpatroon. Niet gedeeld: je MIDI- of MP3-bestand of audio.</p>
+    <p class="hint" data-i18n="share.copyright">Het pinpatroon is de melodie van het nummer. Deel alleen muziek die je mag delen; de beheerder kan platen uit de galerij verwijderen.</p>
+    <div class="grid">
+      <label class="wide"><span data-i18n="share.title">Titel</span> <input type="text" name="title" maxlength="40" required></label>
+      <label class="wide"><span data-i18n="share.artist">Artiest of bron (optioneel)</span> <input type="text" name="artist" maxlength="60"></label>
+      <label class="wide"><span data-i18n="share.note">Opmerking (optioneel)</span> <input type="text" name="note" maxlength="200"></label>
+      <label class="inline wide"><input type="checkbox" name="consent" required> <span data-i18n="share.consent">Ik mag dit delen en begrijp dat het openbaar is.</span></label>
+    </div>
+    <p id="shareStatus" class="status" role="status"></p>
+    <div class="dialogactions">
+      <button type="button" id="shareCancel" class="secondary" data-i18n="share.cancel">Sluiten</button>
+      <button type="submit" class="primary" data-i18n="share.submit">Doorgaan naar GitHub</button>
+    </div>
+  </form>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

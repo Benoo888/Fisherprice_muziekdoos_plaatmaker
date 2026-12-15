@@ -15,6 +15,7 @@ export class Roll {
     this.t0 = 0;
     this.drag = null;
     this.playhead = null;
+    this.limitLabel = 'limiet plaat';
     this.onView = null;
     canvas.addEventListener('pointerdown', (e) => this.#down(e));
     canvas.addEventListener('pointermove', (e) => this.#move(e));
@@ -218,7 +219,7 @@ export class Roll {
     g.fillStyle = '#c92a2a';
     const flip = xl > w - 80;
     g.textAlign = flip ? 'right' : 'left';
-    g.fillText('limiet plaat', xl + (flip ? -4 : 4), AXIS + 8);
+    g.fillText(this.limitLabel, xl + (flip ? -4 : 4), AXIS + 8);
 
     if (this.playhead !== null) {
       const x = this.#x(this.playhead);
